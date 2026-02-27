@@ -1,0 +1,114 @@
+<div class="max-w-2xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-8">
+  <div class="mb-8">
+    <h2 class="text-2xl font-bold text-gray-900">Crear Nueva Tarea</h2>
+    <p class="text-gray-500 mt-2">Asigna una nueva actividad a un miembro del equipo.</p>
+  </div>
+
+  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="space-y-6">
+    <!-- Título -->
+    <div>
+      <label for="title" class="block text-sm font-medium text-gray-700">Título de la Tarea</label>
+      <input type="text" id="title" formControlName="title"
+             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm p-2 border"
+             [ngClass]="{'border-red-500': taskForm.get('title')?.invalid && taskForm.get('title')?.touched}">
+      <div *ngIf="taskForm.get('title')?.invalid && taskForm.get('title')?.touched" class="text-red-500 text-xs mt-1">
+        El título es requerido (min. 3 caracteres).
+      </div>
+    </div>
+
+    <!-- Descripción -->
+    <div>
+      <label for="description" class="block text-sm font-medium text-gray-700">Descripción</label>
+      <textarea id="description" formControlName="description" rows="3"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm p-2 border"
+                [ngClass]="{'border-red-500': taskForm.get('description')?.invalid && taskForm.get('description')?.touched}"></textarea>
+      <div *ngIf="taskForm.get('description')?.invalid && taskForm.get('description')?.touched" class="text-red-500 text-xs mt-1">
+        La descripción es requerida.
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Usuario -->
+      <div>
+        <label for="userId" class="block text-sm font-medium text-gray-700">Asignar a</label>
+        <select id="userId" formControlName="userId"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm p-2 border"
+                [ngClass]="{'border-red-500': taskForm.get('userId')?.invalid && taskForm.get('userId')?.touched}">
+          <option value="">Selecciona un usuario...</option>
+          <option *ngFor="let user of users" [value]="user.id || user.email">{{ user.name }} ({{ user.email }})</option>
+        </select>
+        <div *ngIf="usersLoading" class="text-xs text-gray-400 mt-1 flex items-center">
+          <svg class="animate-spin h-3 w-3 mr-1" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          Cargando usuarios...
+        </div>
+        <div *ngIf="taskForm.get('userId')?.invalid && taskForm.get('userId')?.touched" class="text-red-500 text-xs mt-1">
+          Debes asignar la tarea a un usuario.
+        </div>
+      </div>
+
+      <!-- Estado -->
+      <div>
+        <label for="status" class="block text-sm font-medium text-gray-700">Estado Inicial</label>
+        <select id="status" formControlName="status"
+                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm p-2 border">
+          <option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Comentario Inicial (Additional Data) -->
+    <div>
+      <label for="comment" class="block text-sm font-medium text-gray-700">Comentario Inicial (Opcional)</label>
+      <input type="text" id="comment" formControlName="comment"
+             placeholder="Ej: Prioridad alta, revisar antes del viernes..."
+             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm p-2 border">
+      <p class="mt-1 text-xs text-gray-400">Este comentario se guardará en el campo de datos adicionales (JSON).</p>
+    </div>
+
+    <!-- Mensajes de Error/Éxito -->
+    <div *ngIf="errorMessage" class="bg-red-50 border-l-4 border-red-400 p-4">
+      <p class="text-sm text-red-700">{{ errorMessage }}</p>
+    </div>
+
+    <div *ngIf="successMessage" class="bg-green-50 border-l-4 border-green-400 p-4">
+      <p class="text-sm text-green-700">{{ successMessage }}</p>
+    </div>
+
+    <!-- Botón Submit -->
+    <div class="flex justify-end space-x-3 pt-4">
+      <button type="button" routerLink="/tasks"
+              class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+        Cancelar
+      </button>
+      <button type="submit" [disabled]="loading"
+              class="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:bg-primary-300">
+        <span *ngIf="!loading">Guardar Tarea</span>
+        <span *ngIf="loading" class="flex items-center">
+          <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          Guardando...
+        </span>
+      </button>
+    </div>
+  </form>
+
+  <div class="mt-10 bg-blue-50 rounded-lg p-6 border border-blue-100">
+    <h3 class="text-blue-800 font-semibold flex items-center">
+      <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      Guía Visual
+    </h3>
+    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-blue-700">
+      <div class="flex flex-col items-center text-center">
+        <div class="bg-blue-100 rounded-full h-8 w-8 flex items-center justify-center mb-2 font-bold">1</div>
+        <p>Define el objetivo principal de la tarea.</p>
+      </div>
+      <div class="flex flex-col items-center text-center">
+        <div class="bg-blue-100 rounded-full h-8 w-8 flex items-center justify-center mb-2 font-bold">2</div>
+        <p>Selecciona al responsable del equipo.</p>
+      </div>
+      <div class="flex flex-col items-center text-center">
+        <div class="bg-blue-100 rounded-full h-8 w-8 flex items-center justify-center mb-2 font-bold">3</div>
+        <p>Establece el punto de partida del progreso.</p>
+      </div>
+    </div>
+  </div>
+</div>
